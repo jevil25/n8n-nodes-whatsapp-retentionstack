@@ -2,7 +2,7 @@
 // and cross-checks every operation against openapi.json when it is available.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
 
@@ -66,5 +66,46 @@ assert.equal(fmt.options.find((o) => o.value === 'binary').routing.output.postRe
 const trig = new WhatsAppRetentionStackTrigger();
 assert.equal(trig.description.webhooks[0].httpMethod, 'POST');
 assert.deepEqual(Object.keys(trig.webhookMethods.default).sort(), ['checkExists', 'create', 'delete']);
+
+// every workflow template must match the nodes it uses
+const trigger = new WhatsAppRetentionStackTrigger().description;
+const templates = new URL('../templates/', import.meta.url);
+const load = (file) => JSON.parse(readFileSync(new URL(file, templates), 'utf8'));
+for (const file of readdirSync(templates)) {
+	const flow = load(file);
+	const names = new Set(flow.nodes.map((n) => n.name));
+	for (const [from, out] of Object.entries(flow.connections)) {
+		for (const to of [from, ...out.main.flat().map((l) => l.node)]) assert(names.has(to), `${file}: unknown node ${to}`);
+	}
+	for (const n of flow.nodes.filter((n) => n.type.startsWith(`${pkg.name}.`))) {
+		const isTrigger = n.type.endsWith('Trigger');
+		const description = isTrigger ? trigger : node;
+		for (const key of Object.keys(n.parameters)) assert(description.properties.some((p) => p.name === key), `${file}: unknown parameter ${key}`);
+		if (isTrigger) {
+			const events = description.properties.find((p) => p.name === 'events').options.map((o) => o.value);
+			for (const e of n.parameters.events) assert(events.includes(e), `${file}: unknown event ${e}`);
+		} else {
+			assert(opsByResource[n.parameters.resource]?.has(n.parameters.operation), `${file}: unknown operation`);
+		}
+	}
+}
+
+// the auto-reply must answer a keyword and nothing that could loop or spam
+const code = load('keyword-auto-reply.json').nodes.find((n) => n.name === 'Match keyword').parameters.jsCode;
+const match = new Function('$input', code);
+const replyTo = (payload) => match({ all: () => [{ json: { payload } }] }).map((i) => i.json.chatId);
+assert.deepEqual(replyTo({ from: '123456789012345@lid', body: ' Hours ' }), ['123456789012345@lid']);
+assert.deepEqual(replyTo({ from: '14155550123@c.us', body: 'help' }), ['14155550123@c.us']);
+for (const ignored of [
+	{ from: '14155550123@c.us', body: 'help', fromMe: true },
+	{ from: '120363000000000000@g.us', body: 'help' },
+	{ from: 'status@broadcast', body: 'help' },
+	{ from: '14155550123@c.us', body: 'We are open Monday to Friday, 9am to 6pm.' },
+]) assert.deepEqual(replyTo(ignored), []);
+
+// the order alert must refuse a number without a country code
+const order = new Function('$json', load('order-alert-webhook.json').nodes.find((n) => n.name === 'Check order').parameters.jsCode);
+assert.equal(order({ body: { phone: '+1 415 555 0123', order_id: '1' } })[0].json.chatId, '14155550123');
+assert.throws(() => order({ body: { phone: '0801 234 5678', order_id: '1' } }), /country code/);
 
 console.log(`smoke ok: ${routes.length} operations, all matched against openapi.json`);
