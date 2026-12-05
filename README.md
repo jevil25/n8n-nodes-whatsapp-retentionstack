@@ -150,6 +150,8 @@ MIT © Retention Stack
 
 Import these from **Workflows → Import from file**, then select your WhatsApp credential in each WhatsApp node:
 
+- [Order alert from a webhook](templates/order-alert-webhook.json)
+- [Form to WhatsApp message, through the Google Sheet your form writes to](templates/google-sheets-row-to-whatsapp.json)
+- [Keyword auto-reply](templates/keyword-auto-reply.json)
 - [Send a WhatsApp OTP from a webhook](templates/whatsapp-otp-webhook.json)
-- [New Google Sheets row to WhatsApp message](templates/google-sheets-row-to-whatsapp.json)
 - [Email alert when a WhatsApp session disconnects](templates/session-disconnect-email-alert.json)
