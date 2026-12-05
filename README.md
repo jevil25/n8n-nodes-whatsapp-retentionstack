@@ -7,7 +7,7 @@ No Meta approval queue. No WhatsApp Business account. 5 minutes from sign-in to 
 
 ## Credentials
 
-1. Sign in at [whatsapp-messaging.retentionstack.agency/start](https://whatsapp-messaging.retentionstack.agency/start) and link your number.
+1. Sign in at [whatsapp-messaging.retentionstack.agency/start](https://whatsapp-messaging.retentionstack.agency/start) and link your number. The free plan has 100 requests a month.
 2. Copy a key from the console:
    - Session token (`ch_live_...`): one number. Leave every node's Session field as `default`.
    - Account key (`ak_live_...`): every number on your account. Enter the session name in each node's Session field.
@@ -114,13 +114,6 @@ Dropdown labels follow n8n conventions (for example "Get Many"). The action text
 | Contact | Check Exists | Check if phone number exists on WhatsApp | `GET /v1/contacts/check-exists` |
 <!-- api-map:end -->
 
-## Setup
-
-1. Subscribe on RapidAPI (free plan, 100 requests/month, no credit card): [rapidapi.com/jevil257/api/whatsapp-messaging-bot](https://rapidapi.com/jevil257/api/whatsapp-messaging-bot). Copy your `X-RapidAPI-Key`.
-2. Pair your phone once: run **Session → Start**, then **Session → Get QR Code** and scan it in WhatsApp → Linked Devices. Or follow the [getting started guide](https://whatsapp-messaging.retentionstack.agency/docs).
-3. In n8n, add credentials **WhatsApp by Retention Stack API** and paste the key.
-4. Drop the node into a workflow. Session name defaults to `default`.
-
 ## Install
 
 **Self-hosted n8n:** Settings → Community Nodes → Install → `n8n-nodes-whatsapp-retentionstack`.
@@ -149,7 +142,6 @@ npm link        # then in ~/.n8n/nodes: npm link n8n-nodes-whatsapp-retentionsta
 ## Links
 
 - API docs: https://whatsapp-messaging.retentionstack.agency/docs
-- RapidAPI listing: https://rapidapi.com/jevil257/api/whatsapp-messaging-bot
 - Issues: https://github.com/jevil25/n8n-nodes-whatsapp-retentionstack/issues
 
 MIT © Retention Stack
