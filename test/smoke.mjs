@@ -67,6 +67,10 @@ const trig = new WhatsAppRetentionStackTrigger();
 assert.equal(trig.description.webhooks[0].httpMethod, 'POST');
 assert.deepEqual(Object.keys(trig.webhookMethods.default).sort(), ['checkExists', 'create', 'delete']);
 
+const { isLocalAddress } = require('../dist/nodes/WhatsAppRetentionStack/WhatsAppRetentionStackTrigger.node.js');
+for (const local of ['http://localhost:5678/webhook/a', 'http://127.0.0.1/x', 'http://192.168.1.20:5678/x', 'http://172.20.0.5/x', 'http://10.0.0.2/x', 'http://nas.local/x']) assert(isLocalAddress(local), local);
+for (const open of ['https://n8n.example.com/webhook/a', 'https://abc.ngrok-free.app/x', 'http://172.32.0.1/x']) assert(!isLocalAddress(open), open);
+
 // every workflow template must match the nodes it uses
 const trigger = new WhatsAppRetentionStackTrigger().description;
 const templates = new URL('../templates/', import.meta.url);

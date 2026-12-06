@@ -146,6 +146,10 @@ npm link        # then in ~/.n8n/nodes: npm link n8n-nodes-whatsapp-retentionsta
 
 MIT © Retention Stack
 
+## Using the trigger on your own computer
+
+The trigger gives WhatsApp's servers an address to send incoming messages to. `localhost` and other private addresses can't be reached from the internet, so activating the workflow fails with "WhatsApp cannot reach this n8n". Expose n8n through a tunnel (ngrok or Cloudflare Tunnel, for example), set the `WEBHOOK_URL` environment variable to the tunnel's public address, and activate the workflow again. Sending messages works on any machine.
+
 ## Workflow templates
 
 Import these from **Workflows → Import from file**, then select your WhatsApp credential in each WhatsApp node:
